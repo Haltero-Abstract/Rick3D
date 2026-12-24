@@ -51,7 +51,7 @@ build_lines:
                 dbra    d0,.sp
                 lea     linebuf,a0
                 tst.w   prof_on                 ; profiler (T) : its 2 lines
-                bne     prof_lines
+                bne.l   prof_lines
                 lea     t_fps,a1
                 bsr     puts
                 move.w  fps,d0

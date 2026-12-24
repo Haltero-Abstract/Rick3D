@@ -66,11 +66,13 @@ Run `RICK3D.PRG` from its folder (it needs `LEVEL/` and optionally `ZIK/`).
 
 ## Game
 
-- 160 x 256 map of 8x8 tiles, 32 x 24 tiles per screen drawn at 10 px, 6 lives,
+- Level 1 (160 x 256 tiles) and level 2 "Freezia" (288 x 271, work in progress: it can be
+  finished, buttons, canisters and arrow boxes are still missing). 8x8 tiles, 32 x 24 tiles per screen drawn at 10 px, 6 lives,
   score (green canister = 500 points), level menu, name entry and high scores
   (`RICK3D.SAV`), end-of-level marker.
-- **Enemies** (`ENNEMIS.S`): copper guard (patrols, chases Rick, uses ladders)
-  and bell droid (patrols between two columns). Contact kills Rick; Rick's laser
+- **Enemies** (`ENNEMIS.S`): copper guard (patrols, chases Rick, uses ladders),
+  bell droid (patrols between two columns) and, in level 2, snow goblin (blows
+  snowballs at Rick). Contact kills Rick; Rick's laser
   and bombs kill them (100 points); trap lasers kill them too (no points).
 - Traps: wall/saucer lasers, trap buttons (one shot per press), electric arcs and
   zigzag beams, moving platforms and lifts, breakable plates (bombs),
@@ -96,7 +98,7 @@ Text grid, then object lines (editable by hand or with the editor):
 | `L col row dx dy start period [mode tcol trow]` | laser trap |
 | `Z col row width height [on off type]` | electric arc / zigzag beam |
 | `E` / `G` / `D col row` | energy / green (500 pts) / bomb canister |
-| `N type col row [dir] [cmin cmax]` | enemy (type 1 guard, type 2 droid) |
+| `N type col row [dir] [cmin cmax]` | enemy (type 1 guard, type 2 droid, type 3 snow goblin) |
 | `F col row` | end of the level |
 
 ## Performance log (`RICK3D.LOG`)
@@ -133,6 +135,6 @@ background-build counters.
 | `OUTILS/EDITEUR.HTML` | level and tile editor (Chrome / Edge) with a real-time 3D preview |
 | `OUTILS/MAPCONV.PY` | converts the original PNG plans to `.MAP` |
 | `OUTILS/ASM56.PY` | small DSP 56001 assembler (builds `R3D.P56`) |
-| `LEVEL/` | maps, tile sets (`TILES.DAT` v8), original level previews |
+| `LEVEL/` | maps, tile sets (`TILES.DAT` v10), original level previews |
 | `JOURNAL.MD` | change log (French) |
 | `LISEZMOI.TXT` | French documentation |

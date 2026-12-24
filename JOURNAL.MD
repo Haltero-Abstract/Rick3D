@@ -124,3 +124,63 @@ L'éditeur prévient à l'enregistrement si une limite est dépassée (`GAME_MAX
 
 ## 2026-11-11 — v11 ecrans pre-construits au chargement
 - PREBUILD.S (nouveau) : tous les ecrans construits au chargement (PLEASE WAIT / UNDER CONSTRUCTION + barre). Niveau 1 ~7,7 Mo. Sans assez de memoire (4 Mo) : mode arriere-plan. PRE_MODE=0 dans PARAMS.S pour desactiver.
+
+## 2026-11-12 — v12 mode G
+- Mode glissement : preparation en arriere-plan reactivee en mode pre-calcule ; correctif bg_spare (un slot pouvait ecraser un ecran stocke). Gain faible.
+
+## 2026-11-12 — v13 mode G entre ecrans pre-calcules
+- Mode G : glissement de 10 images vers l ecran voisin stocke, sans construction (~0,45 s par glissement).
+
+## 2026-11-12 — v14 pre-calcul progressif
+- Chargement : ecran de depart + voisins seulement ; le reste en arriere-plan, cache selon la memoire (14 Mo tout, 4 Mo 6 ecrans). PRE_FULL=1 = chargement complet. Log : K NF EV PB PL.
+
+## 2026-11-13 — Lasers diagonaux : vitesse sans changer la direction
+- EDITEUR.HTML : le champ Vitesse d un laser en diagonale garde le rapport dx/dy.
+- LEVEL1.MAP : lasers 69,240 et 89,240 remis a 45 degres a vitesse 3 (dx +-3, dy 3).
+
+## 2026-11-13 — Changement d ecran plus tot vers le haut
+- RICK.S check_window + PARAMS.S SC_UPEDGE=3 : ecran du dessus des que la tete de Rick est dans les 3 rangees du haut (avant : rangee 0).
+
+## 2026-11-13 — v15 plaques : plus de decalage
+- pre_pick : bug de registre (la variante sans plaques n etait jamais construite) ; variante de l ecran courant prioritaire ; budget fort des qu une bombe brule (pre_bombpri) ; finie immediatement a l explosion si pas prete (pre_nobnow). 4 Mo : place gardee pour la variante (pre_emin).
+
+## 2026-12-01 — Nouveau heros (cape bleue, tunique rouge, cheveux jaunes)
+- DONNEES.S : mdl_rickstand / rickcrouch / rickladder / rickpunch refaits (15 boites max + -99), heros de 24 px (tete a y=-4 ; collision inchangee RICK_W 12 / RICK_H 20 / CROUCH_H 12). Couleurs col_body/legs/head/arm/pack/hair changees ; nouveaux jeux col_cape (42) et col_boots (43) en fin de tileset.
+- TILES.DAT version 9 (= v8 + 2 jeux, 9972 octets) ; NIVEAU.S accepte 1..9, ts_sizes + TILESET_V8.
+- EDITEUR.HTML : modeles + jeux cape/bottes (NSET_V8), lecture/ecriture v9, noms « Heros : ... ». TILES.DAT et TILES2.DAT reecrits par tilesToBytes (Playwright).
+- Chapeau des vies (HUD) inchange.
+
+## 2026-12-13 — Niveau 2 : canons a boules de neige
+- LEVEL2.MAP : 12 lignes L ajoutees (canons reperes sur LEVEL2_APERCU.PNG), tir horizontal 3 px/image, toutes les 120 images, departs decales. Grille inchangee. Cadence estimee (non vue dans la video). Manquent encore : P, S, E, N, F.
+
+## 2026-12-13 — Niveau 2 : gouttes, ennemis, fin
+- LEVEL2.MAP : 8 robinets qui gouttent (L mode 1, toutes les 75 images), F 194 185, 32 ennemis N 1 (+41 en commentaire ;N, MAXEN=32). Pas encore : ascenseurs P, boutons S, bonbonnes, caisses a fleches.
+
+## 2026-12-13 — Ennemi 3 lutin des neiges, MAXEN 80
+- PARAMS.S MAXEN 32->80, ESH_* (tir) ; ENNEMIS.S type 3 en_shooter (patrouille, echelles, souffle une boule de neige vers Rick toutes les 100 images, max 4 en vol), en_traps ignore les boules des lutins.
+- DONNEES.S / TILES.DAT / TILES2.DAT v10 : modeles en3side/en3climb + 7 couleurs (44..50). NIVEAU.S accepte v10. EDITEUR.HTML : type 3, GAME_MAX N=80.
+- LEVEL2.MAP : 73 ennemis type 3 ; celui du depart deplace en N 3 18 168 1.
+- TEXTE.S / MENUS.S : branches longues (portee).
+
+## 2026-12-21 - LEVEL2.MAP grille corrigee (C0-159)
+- 1110 tuiles changees sur 25 ecrans : roche/fond refaits depuis l image, dessous des passerelles libere, blocs metal de jonction traversables, ponts de corde L141/L49 sur une ligne, echelles C57 et C133 prolongees, objets sortis de la roche, tuyau w L100 C136-139 retire.
+- Objets (L/N/F) inchanges. Reste : ascenseurs P (36,15) (56,131) (100,19), partie droite C>=160.
+
+## 2026-12-21 - LEVEL2.MAP ascenseurs
+- 3 lignes P mode A (va-et-vient auto, vitesse 2) : P 37 27 3 0 -14, P 57 142 3 0 -14, P 101 26 3 0 -12. Pas de boutons (S) ; a verifier en jeu.
+- Courses verifiees sur la grille (Rick tient debout en haut, sortie possible) : P 37 -13, P 57 -11, P 101 -8.
+- Sortie ascenseur C57 : sol # ligne 131 col 52-56 (trou comble). Lutin N 3 105 16 -> N 3 109 17 (sortie C101). Teste Hatari : 3 ascenseurs OK.
+
+## 2026-12-24 - LEVEL2.MAP partie droite (C160-287)
+- 3 ecrans mal places sur l apercu deplaces (vu dans la video) : salle C160-191 L218-241 -> L140-163 ; ecran C224-255 L122-150 -> L63-91 ; ecran de fin C192-223 L172-194 -> L248-270. F 194 185 -> F 194 261 ; L et N de ces ecrans deplaces avec eux.
+- Nettoyage roche/fond, echelles/tuyaux prolonges, 3 passerelles bouchon supprimees, petits passages ouverts. Chemin depart -> F verifie (verificateur + passages testes dans Hatari). LEVEL2_APERCU.PNG ne correspond plus a ces 3 ecrans.
+
+## 2026-12-24 - LEVEL2.MAP corrections du test complet (test non termine)
+- Rectificatif : avec la physique exacte du jeu, la carte precedente ne permettait PAS d aller du depart a F (verificateur trop optimiste). Et le sol C52-56 L131 et le lutin de C101 n avaient pas ete testes le 21.
+- 18 lignes de grille corrigees : L26 C68-91, L87-88 C52-55, L141 C53, L130-132 C144-145, L134 C209-213, L137-138 C200-214, L105 C208-214, L97 C275, L170 C255, L253 C200-210, L255 C212-213 = roche en trop enlevee ; ajoutes : passerelle = L136 C216-219, marche # L98-99 C272-274.
+- Lutin N 3 109 17 (dans la roche) -> N 3 109 16.
+- Simulation : chemin depart -> F trouve. Joue dans Hatari par un robot depuis le vrai depart, vies infinies : jusque vers C119 L42 seulement (9 a 15 morts), bloque ensuite dans la zone C104-119 L35-42 (lutins) ; cause non determinee. La suite (dont toutes les corrections C>=144) n est pas jouee.
+
+## 2026-12-24 - LEVEL2.MAP 5 lutins deplaces, niveau 2 finissable
+- Le blocage venait des lutins (passages etroits obligatoires), pas du decor : N 3 119 45 -> 101 54 ; N 3 208 118 -> 198 118 ; N 3 217 130 -> 211 146 ; N 3 249 209 -> 250 226 ; N 3 242 213 -> 247 226. Grille inchangee.
+- Hatari sans lutins : depart -> F 194 261 d un seul trait, 0 mort, 8480 images. Avec lutins : C112 L38 -> F joue en 4 troncons qui se recouvrent (departs deplaces, vies infinies), 5 morts de C112 a C214. Pas encore joue d un seul trait avec les lutins.

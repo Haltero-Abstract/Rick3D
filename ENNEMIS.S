@@ -5,6 +5,8 @@
 ; .MAP line (after the map, like the other objects) :
 ;     N type col line [dir]
 ;       type : 1 = enemy 1 (London guard robot, level 1)
+;              2 = enemy 2 (small bell droid)
+;              3 = enemy 3 (snow goblin with a blowgun, ice level 2)
 ;       col line : top-left cell of the enemy (2 tiles high, like Rick's
 ;                  start) ; it falls onto the floor below
 ;       dir  : 0 = looks right (default), 1 = looks left
@@ -20,6 +22,10 @@
 ;               leaves the ladder on Rick's floor ; stuck -> patrols
 ;               for EN_GIVEUP frames
 ; Enemy 1 = en_follow (the guards of Hyde Park climb the ladders).
+; Enemy 3 = en_shooter : en_follow, but when Rick is on the same floor
+;   and in range it stops, turns towards him and blows a snowball
+;   (a trap-laser slot of PIEGES.S, taken from ESH_N slots added at the
+;   end of the lasers by en_shots_alloc) every ESH_CD frames.
 ;
 ; Touching an enemy kills Rick (like the traps) ; Rick's laser or bomb
 ;   kills it (points of its type -> score). When Rick loses a life, the
@@ -46,6 +52,7 @@ EN_MN           rs.w    1               ; patrol limits (x * 8 of the left ; typ
 EN_MX           rs.w    1
 EN_FK           rs.l    1               ; en_findlad : last search (x, y, way ; -1 none)
 EN_FX           rs.w    1               ;  its result : x of the ladder (-1 : none)
+EN_CL           rs.w    1               ; shooter : frames before the next snowball
 EN_SIZE         rs.b    0
 
                 rsreset                         ; --- a type
@@ -67,7 +74,10 @@ en_types:       ; enemy 1 : London guard robot (Hyde Park)
                 ; enemy 2 : small "bell" droid : patrols between 2 columns
                 dc.l    en_bounded,mdl_en2side,mdl_en2side
                 dc.w    9,9,0,0,0,100,7
-EN_NTYPES       equ     2
+                ; enemy 3 : snow goblin (ice caverns) : follows, stops and blows snowballs
+                dc.l    en_shooter,mdl_en3side,mdl_en3climb
+                dc.w    5,7,6,144,160,100,2
+EN_NTYPES       equ     3
 
 ;---------------------------------------------------------------------
 ; en_parse : a0 = text after 'N' (called by parse_extras)
@@ -118,6 +128,7 @@ en_place:       move.w  EN_X0(a1),EN_XF(a1)
                 clr.w   EN_PH(a1)
                 clr.w   EN_TM(a1)
                 move.l  #-1,EN_FK(a1)
+                move.w  #ESH_CD0,EN_CL(a1)
                 rts
 
 ; en_reset : Rick lost a life -> the living enemies go back to their place
@@ -409,6 +420,112 @@ en_chase:       moveq   #0,d2
                 move.w  (sp)+,d2
                 rts
 
+; (d) shooter : follow ; Rick on the same floor and in range -> stands,
+;   faces him and blows a snowball every ESH_CD frames (enemy 3)
+en_shooter:
+                tst.w   EN_CL(a2)
+                beq.s   .c
+                subq.w  #1,EN_CL(a2)
+.c:             cmp.w   #2,EN_ST(a2)
+                beq     en_climb
+                bsr     en_rick
+                bsr     en_same
+                beq     en_follow
+                moveq   #1,d0                   ; faces Rick
+                tst.w   d4
+                bpl.s   .d
+                moveq   #-1,d0
+.d:             move.w  d0,EN_DIR(a2)
+                clr.w   EN_PH(a2)               ; (stands)
+                tst.w   EN_CL(a2)
+                bne     en_ground
+                bsr     en_fire
+                bra     en_ground
+
+; en_fire : a2 = enemy -> a snowball leaves the blowgun towards EN_DIR
+;   (free slot among the ESH_N ones ; none, or wall at the mouth : later)
+en_fire:
+                movem.l d6-d7,-(sp)
+                bsr.s   .go
+                movem.l (sp)+,d6-d7
+                rts
+.go:            move.w  en_shn,d7
+                beq.s   .x
+                move.w  en_sh0,d0
+                mulu    #LZ_SIZE,d0
+                lea     lasers,a0
+                adda.w  d0,a0
+                subq.w  #1,d7
+.f:             tst.w   LZ_ON(a0)
+                beq.s   .s
+                lea     LZ_SIZE(a0),a0
+                dbra    d7,.f
+                move.w  #8,EN_CL(a2)            ; all flying : try again soon
+.x:             rts
+.s:             bsr     en_pos
+                sub.w   #EN_H-ESH_Y,d1          ; mouth of the blowgun
+                moveq   #-6,d3
+                tst.w   EN_DIR(a2)
+                bmi.s   .l
+                moveq   #EN_W+6,d3
+.l:             add.w   d3,d0
+                bsr     solid_px
+                bne.s   .w
+                lsl.w   #3,d0
+                move.w  d0,LZ_X(a0)
+                lsl.w   #3,d1
+                move.w  d1,LZ_Y(a0)
+                move.w  #ESH_SPD,d0
+                muls    EN_DIR(a2),d0
+                move.w  d0,LZ_VX(a0)
+                clr.w   LZ_VY(a0)
+                clr.w   LZ_EXP(a0)
+                move.w  #32767,LZ_PER(a0)
+                move.w  #32767,LZ_T(a0)
+                move.w  #1,LZ_ON(a0)
+                move.w  #ESH_CD,EN_CL(a2)
+                lea     sfx_blow,a0
+                bra     sfx_play
+.w:             move.w  #20,EN_CL(a2)           ; wall at the mouth
+                rts
+
+; en_shots_alloc : end of parse_extras ; enemies of type 3 in the level ->
+;   ESH_N laser slots more (they never fire on their own : off the map,
+;   no nozzle drawn, delay 32767) ; en_sh0 = first one, en_shn = number
+en_shots_alloc:
+                movem.l d0-d1/d7/a1,-(sp)
+                clr.w   en_shn
+                move.w  nen,d7
+                lea     enemies,a1
+                bra.s   .n
+.t:             cmp.w   #2,EN_TY(a1)
+                beq.s   .y
+                lea     EN_SIZE(a1),a1
+.n:             dbra    d7,.t
+                bra.s   .x
+.y:             move.w  nlz,en_sh0
+                moveq   #ESH_N-1,d7
+.a:             move.w  nlz,d0
+                cmp.w   #MAXLZ,d0
+                bhs.s   .x
+                mulu    #LZ_SIZE,d0
+                lea     lasers,a1
+                adda.w  d0,a1
+                moveq   #LZ_SIZE/2-1,d1
+.c:             clr.w   (a1)+
+                dbra    d1,.c
+                lea     -LZ_SIZE(a1),a1
+                move.w  #-2000,LZ_Y0(a1)
+                move.w  #32767,LZ_T(a1)
+                move.w  #32767,LZ_D0(a1)
+                move.w  #32767,LZ_PER(a1)
+                move.w  #2,LZ_TRP(a1)
+                addq.w  #1,nlz
+                addq.w  #1,en_shn
+                dbra    d7,.a
+.x:             movem.l (sp)+,d0-d1/d7/a1
+                rts
+
 ; (c) follow : seek + takes the ladders towards Rick's floor
 en_follow:
                 cmp.w   #2,EN_ST(a2)
@@ -693,6 +810,8 @@ en_traps:
                 bra.s   .nx
 .lp:            tst.w   LZ_ON(a0)
                 beq.s   .nt
+                cmp.w   #2,LZ_TRP(a0)           ; (snowball of a goblin : not
+                beq.s   .nt                     ;  against the other enemies)
                 move.w  LZ_Y(a0),d2
                 asr.w   #3,d2
                 cmp.w   d1,d2

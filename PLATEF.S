@@ -378,7 +378,7 @@ parse_extras:
 .tx:            lea     SW_SIZE(a2),a2
 .tn:            dbra    d1,.tl
                 movem.l (sp)+,d1/a1-a2
-                rts
+                bra     en_shots_alloc          ; snowballs of the enemies 3 (ENNEMIS.S)
 
 ; readsint : signed number (a0 = text) -> d0.w
 ; readopt : optional number at the end of the line (else d0 = 0, nothing read)

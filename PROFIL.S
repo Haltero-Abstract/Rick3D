@@ -246,10 +246,28 @@ prof_logrec:
                 movem.l (sp)+,d3/a1
                 addq.l  #2,a1
                 dbra    d3,.sl
+                lea     pr_tpc,a2               ;  cache of the screens (PREBUILD) :
+                lea     pre_k,a1                ;  buffers, free ones, dropped,
+                bsr.s   .pv                     ;  built in the background, built
+                lea     pre_nf,a1               ;  at the change (pause)
+                bsr.s   .pv
+                lea     pre_nev,a1
+                bsr.s   .pv
+                lea     pre_nbg,a1
+                bsr.s   .pv
+                lea     pre_nbl,a1
+                bsr.s   .pv
                 move.b  #13,(a0)+
                 move.b  #10,(a0)+
                 move.l  a0,pr_logp
 .x:             movem.l (sp)+,d0-d5/a0-a2
+                rts
+.pv:            move.w  (a1),d0                 ; (a1) with the name a2, next name
+                move.l  a2,-(sp)
+                bsr.s   .val
+                move.l  (sp)+,a2
+.pv1:           tst.b   (a2)+
+                bne.s   .pv1
                 rts
                 ; name (a2) + number d0 + space
 .val:           move.l  a2,a1
@@ -337,6 +355,7 @@ pr_tl:          dc.b    'L',0
 pr_tc:          dc.b    'C',0
 pr_td:          dc.b    'D',0
 pr_tmk:         dc.b    'SMK ',0                ; sprites made (32 frames)
+pr_tpc:         dc.b    'K ',0,'NF ',0,'EV ',0,'PB ',0,'PL ',0
 pr_tbg:         dc.b    'BGH ',0,'BGM ',0,'BGR ',0,'BGS ',0,'MX ',0,'MY ',0
 pr_tsx:         dc.b    'SX ',0
 pr_tsy:         dc.b    'SY ',0

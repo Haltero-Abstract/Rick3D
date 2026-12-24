@@ -68,9 +68,14 @@ bg_run:
                 bra     .x
 .gp:            move.l  #BG_FRAMEP,d4           ; (more time for it)
                 bra     .go2
-.ng:            tst.w   pre_on                  ; (all built at the loading :
-                bne     .x                      ;  nothing to guess)
-                tst.w   bg_cur                  ; screen without its plates :
+.ng:            tst.w   pre_on                  ; (cache of the screens : the
+                beq.s   .ng0                    ;  next one for it, PREBUILD.S)
+                jsr     pre_bombpri
+                tst.w   bg_cur
+                bpl     .go
+                jsr     pre_bgnext
+                bra     .go
+.ng0:                tst.w   bg_cur                  ; screen without its plates :
                 bpl.s   .ng2                    ;  before the neighbours
                 bsr     bg_nobneed
                 beq.s   .ng2
@@ -102,9 +107,14 @@ bg_run:
                 bsr     bg_slot                 ; d2 = slot to use
                 bsr     bg_start
 .go:            move.l  #BG_FRAME,d4
-                cmp.w   #2,bg_cur               ; (screen without plates while a
+                cmp.w   #3,bg_cur               ; (the cache : screen without
+                bne.s   .g3                     ;  plates, the same)
+                tst.w   pre_bkind
+                beq.s   .go2
+                bra.s   .g4
+.g3:            cmp.w   #2,bg_cur               ; (screen without plates while a
                 bne.s   .go2                    ;  bomb burns : more time)
-                tst.w   bomb_st
+.g4:                tst.w   bomb_st
                 beq.s   .go2
                 move.l  #BG_FRAMEP,d4
 .go2:           tst.w   bg_cur
@@ -356,6 +366,8 @@ bg_gnear:
 bg_start:
                 movem.l d0-d3/a0-a1,-(sp)
                 move.w  d2,bg_cur
+                cmp.w   #3,d2                   ; (3 : for the cache, bg_tbuf
+                beq.s   .c                      ;  set by pre_bgnext)
                 move.w  d2,d3
                 add.w   d3,d3
                 lea     bgs_tx,a0
@@ -367,7 +379,7 @@ bg_start:
                 add.w   d3,d3
                 lea     bgs_buf,a0
                 move.l  (a0,d3.w),bg_tbuf
-                lea     bgt_stack_end,a0         ; stack : return address
+.c:             lea     bgt_stack_end,a0         ; stack : return address
                 move.l  #bg_task,-(a0)          ;  (bg_task) + 15 registers
                 moveq   #14,d2
 .r:             clr.l   -(a0)
@@ -399,19 +411,26 @@ bg_start:
                 clr.l   (a1)+                   ; mdl_fl, mdl_nb
                 clr.l   (a1)+                   ; zp_mode, can_rec
                 cmp.w   #2,bg_cur               ; bg_nob : slot 2 = the screen
-                seq     d3                      ;  without its plates
-                ext.w   d3
+                seq     d3                      ;  without its plates (or the
+                ext.w   d3                      ;  cache : bg_tnob)
+                cmp.w   #3,bg_cur
+                bne.s   .n
+                move.w  bg_tnob,d3
+.n:
                 move.w  d3,(a1)+
                 movem.l (sp)+,d0-d3/a0-a1
                 rts
 
 ; bg_task : the build task itself
 bg_task:
-                move.w  bg_cur,d0               ; tiles of this screen (bg_dirty)
+                move.l  bg_tmap,a0              ; tiles of this screen (bg_dirty)
+                cmp.w   #3,bg_cur
+                beq.s   .m
+                move.w  bg_cur,d0
                 mulu    #SCR_TW*SCR_TH,d0
                 lea     bgs_map,a0
                 adda.l  d0,a0
-                bsr     bg_snapmap
+.m:             bsr     bg_snapmap
                 move.l  bg_tbuf,a6
                 jsr     bld_head
                 moveq   #0,d0                   ; + the front faces (the canisters
@@ -420,10 +439,14 @@ bg_task:
                 moveq   #SCR_TH-1,d3
                 jsr     bld_front
                 move.w  bg_cur,d0               ; done
-                add.w   d0,d0
+                cmp.w   #3,d0
+                bne.s   .s
+                jsr     pre_bdone               ; (the cache)
+                bra.s   .e
+.s:             add.w   d0,d0
                 lea     bgs_st,a0
                 move.w  #2,(a0,d0.w)
-                move.w  #-1,bg_cur
+.e:             move.w  #-1,bg_cur
 .w:             bsr.s   bg_yield                ; (never resumed when done)
                 bra.s   .w
 
@@ -470,8 +493,6 @@ bg_check:
 ;   screens too (the full build may follow a change of the map)
 bg_take:
                 ifne    BG_ON
-                jsr     pre_take                ; all built at the loading ?
-                beq     .pre
                 movem.l d1-d3/a0-a1,-(sp)
                 bsr     bg_ptrs
                 tst.w   bg_patch                ; (bomb area of the old screen :
@@ -489,10 +510,12 @@ bg_take:
                 cmp.w   #2,bg_cur               ;  the old screen's)
                 bne.s   .n2
                 move.w  #-1,bg_cur
-.n2:            move.w  win_tx,d0
+.n2:            jsr     pre_take                ; the cache of the screens ?
+                beq     .pre
+                move.w  win_tx,d0
                 move.w  win_ty,d1
                 bsr     bg_find
-                bmi.s   .no
+                bmi     .no
                 move.w  d2,d3
                 add.w   d3,d3
                 lea     bgs_st,a0
@@ -514,14 +537,17 @@ bg_take:
                 add.w   d3,d3
                 lea     bgs_buf,a0
                 move.l  (a0,d3.w),a1            ; built screen -> bgbuf, its
-                move.l  bg_noitp,(a0,d3.w)      ;  buffer -> bg_noitp, the old
-                move.l  a1,bg_noitp             ;  one -> the slot
+                jsr     bg_spare                ;  buffer -> bg_noitp, the old
+                move.l  d0,(a0,d3.w)            ;  one (or a free one if it is
+                move.l  a1,bg_noitp             ;  a screen of PREBUILD) -> slot
                 bsr     bg_copy
                 addq.w  #1,bg_nh                ; (log : hits)
                 movem.l (sp)+,d1-d3/a0-a1
                 moveq   #0,d0                   ; Z = 1
                 rts
-.pre:           rts                             ; (Z = 1)
+.pre:           movem.l (sp)+,d1-d3/a0-a1
+                moveq   #0,d0                   ; Z = 1
+                rts
 .no:            addq.w  #1,bg_nm                ; (log : misses : screen built,
                 move.w  win_tx,bg_mx            ;  guess, slots)
                 move.w  win_ty,bg_my
@@ -533,7 +559,10 @@ bg_take:
 
 ; bg_reset : no build, no built screen (new level, full build)
 bg_reset:
-                move.w  #-1,bg_cur
+                cmp.w   #3,bg_cur               ; (build for the cache : its
+                bne.s   .r                      ;  buffer back)
+                jsr     pre_babort
+.r:             move.w  #-1,bg_cur
                 clr.l   bgs_st
                 clr.w   bgs_st+4
                 clr.w   bg_patch
@@ -750,10 +779,14 @@ bg_dirty:
                 bmi.s   .nc
                 addq.w  #1,bg_nr
                 move.w  bg_cur,d2
-                add.w   d2,d2
+                cmp.w   #3,d2
+                bne.s   .c3
+                jsr     pre_babort
+                bra.s   .c4
+.c3:            add.w   d2,d2
                 lea     bgs_st,a0
                 clr.w   (a0,d2.w)
-                move.w  #-1,bg_cur
+.c4:            move.w  #-1,bg_cur
 .nc:            bsr     bg_slot
                 move.w  win_tx,d0
                 move.w  win_ty,d1
@@ -1007,3 +1040,27 @@ bg_nobuse:
 .no:            movem.l (sp)+,d0-d3/a0-a2
                 moveq   #1,d0
                 rts
+
+; bg_spare : -> d0 = buffer for a slot when bg_noitp goes : bg_noitp itself
+;   if it is one of the 3 buffers of the background build (bg_noit, bgnext,
+;   bgnext2), otherwise (a screen of PREBUILD) the one of them not in a slot
+bg_spare:
+                movem.l d1/a0,-(sp)
+                move.l  bg_noitp,d0
+                cmp.l   #bg_noit,d0
+                beq.s   .x
+                cmp.l   #bgnext,d0
+                beq.s   .x
+                cmp.l   #bgnext2,d0
+                beq.s   .x
+                lea     .t(pc),a0               ; one not used by slots 0 / 1
+                moveq   #2,d1
+.l:             move.l  (a0)+,d0
+                cmp.l   bgs_buf,d0
+                beq.s   .n
+                cmp.l   bgs_buf+4,d0
+                bne.s   .x
+.n:             dbra    d1,.l
+.x:             movem.l (sp)+,d1/a0
+                rts
+.t:             dc.l    bg_noit,bgnext,bgnext2

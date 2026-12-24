@@ -63,6 +63,8 @@ zp_mode:        ds.w    1
 items_dirty:    ds.w    1
 zaps:           ds.b    MAXZP*ZP_SIZE
 nen:            ds.w    1                       ; enemies (ENNEMIS.S)
+en_sh0:         ds.w    1                       ; type 3 : 1st snowball slot in lasers
+en_shn:         ds.w    1                       ;  number of these slots (0 : none)
 enemies:        ds.b    MAXEN*EN_SIZE
 en_sl:          ds.w    1                       ; drawing of an enemy : walk swing,
 en_lf:          ds.w    1                       ;  front / back leg lifted,
@@ -234,6 +236,7 @@ bg_bud:         ds.l    1               ;  time for this slice
 bg_msp:         ds.l    1               ;  stack of the game / of the build
 bg_tsp:         ds.l    1
 bg_vsave:       ds.w    BG_NV           ;  variables of the other side
+sc_hst:         ds.w    1               ; scrolling by steps (check_window)
 pre_on:         ds.w    1               ; all the screens built (PREBUILD.S)
 pre_nomem:      ds.w    1               ;  not enough memory
 pre_mem:        ds.l    1               ;  the block (Malloc)
@@ -249,6 +252,20 @@ pre_res:        ds.w    1
 pre_cnt:        ds.w    1
 pre_wsave:      ds.w    4
 pre_ents:       ds.b    PRE_MAX*PE_SIZE
+pre_k:          ds.w    1               ;  buffers of the cache
+pre_nf:         ds.w    1               ;   free ones
+pre_fbuf:       ds.l    PRE_MAX*2       ;   (their list)
+pre_todo:       ds.l    PRE_MAX+1       ;  to build at the loading
+pre_cc:         ds.w    1               ;  column, row of the grid of the screen
+pre_cr:         ds.w    1               ;   shown
+pre_bentp:      ds.l    1               ;  entry built in the background (0 none)
+pre_bkind:      ds.w    1               ;   0 scenery, 1 without its plates
+pre_nev:        ds.w    1               ;  log : dropped, built in the background,
+pre_nbg:        ds.w    1               ;   built at the change (pause)
+pre_nbl:        ds.w    1
+pre_emin:       ds.w    1               ;  screens nearer than this never dropped
+bg_tmap:        ds.l    1               ; tiles of the build for the cache
+bg_tnob:        ds.w    1               ;  1 : without its plates
 spr_ready:      ds.w    1               ;  picture filled with the key
 spr_ax:         ds.w    1               ;  anchor of the sprite being made
 spr_ay:         ds.w    1

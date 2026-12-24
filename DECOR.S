@@ -24,7 +24,8 @@ build_screen:
                 bra.s   .done                   ;  faces again over them
 .full:          tst.w   pre_on                  ; (buffer of a screen built at the
                 beq.s   .f0                     ;  loading : not to be overwritten)
-                move.l  #bg_noit,bg_noitp
+                jsr     bg_spare                ;  (a free buffer)
+                move.l  d0,bg_noitp
 .f0:            jsr     bg_curmap               ; (tiles of this screen : bg_dirty)
                 bsr     bld_head
                 bsr     draw_items

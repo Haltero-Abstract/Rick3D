@@ -59,6 +59,7 @@ SC_STEP         equ     8               ; side view : the map scrolls by 8 tiles
 SC_EDGE         equ     6               ;  ... when Rick is 6 tiles from an edge
 SC_VSTEP        equ     6               ;  vertically : 6 rows (quarter of a screen)...
 SC_VEDGE        equ     4               ;  ... when Rick is 4 rows from the top / bottom
+SC_UPEDGE       equ     3               ; screen above as soon as Rick's head is in the 3 top rows
 SC_NFR          equ     10              ;  scrolling in 10 frames
 BV_K            equ     2               ; back view : width of the corridor = depth x BV_K
 BV_BACK         equ     104              ;  camera : distance behind Rick
@@ -117,6 +118,12 @@ EN_H            equ     20              ; height (like Rick standing)
 EN_HIT          equ     2               ; contact with Rick : boxes reduced by 2 on each side
 EN_DIE_T        equ     30              ; killed : blinks for 30 frames, then disappears
 EN_GIVEUP       equ     90              ; follow : stuck while chasing -> patrols for 90 frames
+ESH_N           equ     4               ; type 3 (snow goblin) : snowball slots (taken at the end of lasers)
+ESH_CD          equ     100             ;  frames between 2 snowballs of the same goblin
+ESH_CD0         equ     50              ;  delay before its 1st snowball (place / respawn)
+ESH_SPD         equ     20              ;  snowball speed (1/8 unit per frame : 2.5 px)
+ESH_Y           equ     7               ;  height of the blowgun (units below the top of the 20 high box :
+                                        ;  13 above the feet : Rick standing (16) is hit, crouching (12) is not)
 
 ;---------------------------------------------------------------------
 ; CACHED SPRITES of Rick and the enemies (SPRITES.S ; S key in game)
@@ -124,6 +131,10 @@ EN_GIVEUP       equ     90              ; follow : stuck while chasing -> patrol
 PRE_MODE        equ     1               ; all the screens of the level built at its loading
                                         ;  (PREBUILD.S) when the memory is enough : 1 = yes,
                                         ;  0 = no (built during the game, BG_ON)
+PRE_FULL        equ     0               ;  1 = all built at the loading (if they fit), 0 = the
+                                        ;  start screen and its neighbours, the others in
+                                        ;  the game (cache sized by the free memory)
+PRE_MINB        equ     6               ;  fewer buffers than this : no cache (old way)
 PRE_MSGY        equ     110             ;  line of the message (loading)
 PRE_NEAR        equ     16              ;  bomb : screens checked up to 16 tiles away
 PRE_STEP        equ     16              ;  rows of the grid of the fixed screens
@@ -169,7 +180,7 @@ MAXPL           equ     48              ; platforms / lifts (P)
 MAXSW           equ     48              ; buttons (S)
 MAXLZ           equ     64              ; trap lasers (L)
 MAXZP           equ     64              ; beams + canisters (Z E G D)
-MAXEN           equ     32              ; enemies (N)
+MAXEN           equ     80              ; enemies (N)
 LEV_MAX         equ     100000          ; map : max width x height (level 2 : 288 x 271)
 FILE_MAX        equ     120000          ; max size of the .MAP file
 

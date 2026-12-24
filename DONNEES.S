@@ -39,7 +39,7 @@ t_d3doff:       dc.b    '3D MATHS : 030 (D)',0
 t_preb:         dc.b    'SCREENS : ',0
 t_prew:         dc.b    'PLEASE WAIT...',0
 t_prec:         dc.b    'UNDER CONSTRUCTION',0
-t_prenomem:     dc.b    'LOW MEMORY : SCREENS BUILT IN GAME',0
+t_prenomem:     dc.b    'LOW MEMORY : NO CACHE OF THE SCREENS',0
 t_spron:        dc.b    'CHARACTERS : CACHED SPRITES (S)',0
 t_sproff:       dc.b    'CHARACTERS : 3D DRAWING (S)',0
 t_d3dno:        dc.b    'NO DSP : 3D MATHS ON THE 030',0
@@ -134,7 +134,7 @@ ico_dyn:        dc.w    $0000,$0000,$0000,$0000,$FF27,$0000,$0000,$0000
 ; if it exists (file made by OUTILS\EDITEUR.HTML, same layout)
 ;=====================================================================
 tileset:        dc.b    'R3DT'
-                dc.w    8                       ; version (8 : + enemies ; 1 without plate, 2 without objects, 3 without models, 4/5 : 13/22 models, 6 without portholes)
+                dc.w    10                      ; version (10 : + enemy 3 ; 9 : + hero cape/boots sets ; 8 : + enemies ; 1 without plate, 2 without objects, 3 without models, 4/5 : 13/22 models, 6 without portholes)
 ; front faces of the blocks : 10x10 patterns (RGB565)
 pat_rock:       dc.w    $6B31,$41EA,$4A4D,$4A4D,$4A4D,$6B31,$41EA,$4A4D,$4A4D,$4A4D
                 dc.w    $41EA,$4A4D,$4A4D,$4A4D,$6B31,$41EA,$4A4D,$4A4D,$4A4D,$6B31
@@ -225,13 +225,13 @@ col_pipe2:      dc.w    $6311,$4A2B,$7BD3,$39EB    ; pipe : shadow
 col_pipe3:      dc.w    $39EB,$2945,$5290,$2104    ; pipe : deep shadow
 col_laser:      dc.w    $F800,$A000,$FC10,$8000    ; bright red
 col_dyn:        dc.w    $D104,$8882,$F208,$6041    ; red dynamite
-col_body:       dc.w    $C58A,$83C6,$E68E,$6283    ; khaki shirt
-col_legs:       dc.w    $8B07,$5984,$A3CA,$4122    ; trousers
-col_head:       dc.w    $FDD4,$B40D,$FEF8,$9309    ; face
+col_body:       dc.w    $C944,$88C3,$F185,$60A2    ; hero : tunique rouge
+col_legs:       dc.w    $5A05,$3943,$7266,$2902    ; hero : chausses brun sombre
+col_head:       dc.w    $FE34,$AC2D,$FF78,$7B0A    ; hero : visage
 col_hat:        dc.w    $7284,$4182,$9386,$4182    ; hat
-col_arm:        dc.w    $B4E8,$7B86,$D60C,$5A63    ; sleeves
-col_pack:       dc.w    $6A63,$4962,$8B66,$3101    ; backpack
-col_hair:       dc.w    $F508,$B365,$FE8D,$8A83    ; hair (blond-orange : Rick lost his hat in the intro)
+col_arm:        dc.w    $B103,$70A2,$D124,$5881    ; hero : manches rouges
+col_pack:       dc.w    $8264,$51A3,$9AE5,$4122    ; hero : ceinture + besace
+col_hair:       dc.w    $FEA5,$AC83,$FFE6,$7B42    ; hero : cheveux jaunes
 col_eye:        dc.w    $0841,$0841,$0841,$0841    ; eye
 ts_v3_end:                                     ; (end of version 3)
 ; version 4 : 16 8x8 drawings (RGB565) for the front face of the objects,
@@ -301,72 +301,75 @@ mdl_ball:      ; Black ball (wave)
                 dc.w    9,9,12,12,-8,-7,19,0
                 dc.w    -99
                 dcb.w   103,0
-mdl_rickstand: ; Rick standing (no hat : spiky hair)
-                dc.w    5,8,7,13,4,6,33,2048
-                dc.w    4,14,7,20,1,4,30,512
-                dc.w    1,8,3,14,-3,3,34,0
-                dc.w    3,7,9,14,-4,4,29,0
-                dc.w    5,14,8,20,-4,-1,30,256
-                dc.w    4,2,9,7,-3,3,31,0
-                dc.w    4,2,5,6,-3,3,35,0
-                dc.w    9,4,10,6,-1,1,31,0
-                dc.w    7,3,8,4,-4,-3,36,0
-                dc.w    5,8,7,13,-6,-4,33,1024
-                dc.w    5,13,7,14,-6,-4,31,1024
-                dc.w    3,0,9,2,-3,3,35,0
-                dc.w    4,-1,5,0,-2,2,35,0
-                dc.w    7,-1,8,0,-2,2,35,0
-                dc.w    8,2,9,3,-3,-1,35,0
+mdl_rickstand: ; Hero standing (red tunic, blue cape, yellow hair)
+                dc.w    5,7,7,12,4,6,33,2048
+                dc.w    0,5,3,17,-4,4,42,0
+                dc.w    4,14,7,18,1,4,30,512
+                dc.w    4,18,8,20,1,4,43,512
+                dc.w    3,5,9,14,-4,4,29,0
+                dc.w    2,4,9,5,-5,5,42,0
+                dc.w    3,11,9,12,-5,5,34,0
+                dc.w    8,11,10,14,-6,-3,34,0
+                dc.w    5,14,8,18,-4,-1,30,256
+                dc.w    5,18,9,20,-4,-1,43,256
+                dc.w    4,-1,9,4,-3,3,31,0
+                dc.w    3,-4,9,-1,-3,3,35,0
+                dc.w    3,-1,5,3,-3,3,35,0
+                dc.w    7,1,8,2,-4,-3,36,0
+                dc.w    5,7,7,12,-6,-4,33,1024
                 dc.w    -99
                 dcb.w   7,0
-mdl_rickcrouch: ; Rick crawling (down key)
-                dc.w    8,18,12,20,4,6,33,2048
-                dc.w    -3,17,3,20,1,4,30,512
+mdl_rickcrouch: ; Hero crawling (down key)
+                dc.w    -2,17,3,20,1,4,30,512
+                dc.w    -5,17,-2,20,1,4,43,512
                 dc.w    2,14,10,19,-4,4,29,0
-                dc.w    3,12,8,14,-3,3,34,0
-                dc.w    -4,18,3,20,-4,-1,30,256
+                dc.w    1,12,10,14,-4,4,42,0
+                dc.w    -3,13,1,15,-4,4,42,0
+                dc.w    3,14,4,19,-5,5,34,0
+                dc.w    4,17,7,19,-6,-3,34,0
+                dc.w    -2,18,3,20,-4,-1,30,256
+                dc.w    -5,18,-2,20,-4,-1,43,256
                 dc.w    10,13,15,18,-3,3,31,0
-                dc.w    10,13,11,17,-3,3,35,0
+                dc.w    10,10,16,13,-3,3,35,0
+                dc.w    9,12,11,16,-3,3,35,0
                 dc.w    13,14,14,15,-4,-3,36,0
                 dc.w    10,18,15,20,-6,-4,33,1024
                 dc.w    15,18,17,20,-6,-4,31,1024
-                dc.w    10,11,16,13,-3,3,35,0
-                dc.w    11,10,12,11,-2,2,35,0
-                dc.w    14,10,15,11,-2,2,35,0
-                dc.w    14,13,15,14,-3,-1,35,0
+                dc.w    -99
+                dcb.w   7,0
+mdl_rickladder: ; Hero on the ladder (seen from behind)
+                dc.w    3,14,6,20,-2,2,30,4096
+                dc.w    3,18,6,20,-3,2,43,20480
+                dc.w    6,14,9,20,-2,2,30,8192
+                dc.w    6,18,9,20,-3,2,43,24576
+                dc.w    2,5,10,14,-3,3,29,0
+                dc.w    2,11,10,12,-4,4,34,0
+                dc.w    0,2,2,10,-2,2,33,24576
+                dc.w    0,1,2,2,-2,2,31,24576
+                dc.w    10,2,12,10,-2,2,33,20480
+                dc.w    10,1,12,2,-2,2,31,20480
+                dc.w    3,-1,9,4,-3,3,31,0
+                dc.w    2,-4,10,-1,-3,3,35,0
+                dc.w    2,-1,10,4,-4,-3,35,0
+                dc.w    2,4,10,16,-5,-3,42,0
                 dc.w    -99
                 dcb.w   15,0
-mdl_rickladder: ; Rick on the ladder
-                dc.w    3,14,6,20,-2,2,30,4096
-                dc.w    6,14,9,20,-2,2,30,8192
-                dc.w    2,7,10,14,-3,3,29,0
-                dc.w    0,4,2,10,-2,2,33,24576
-                dc.w    0,3,2,4,-2,2,31,24576
-                dc.w    10,4,12,10,-2,2,33,20480
-                dc.w    10,3,12,4,-2,2,31,20480
-                dc.w    3,2,9,7,-3,3,35,0
-                dc.w    3,8,9,13,-6,-3,34,0
-                dc.w    2,0,10,2,-3,3,35,0
-                dc.w    3,-1,4,0,-2,2,35,0
-                dc.w    7,-1,8,0,-2,2,35,0
-                dc.w    -99
-                dcb.w   31,0
-mdl_rickpunch: ; Rick : punch
-                dc.w    5,8,7,13,4,6,33,2048
-                dc.w    4,14,7,20,1,4,30,512
-                dc.w    1,8,3,14,-3,3,34,0
-                dc.w    3,7,9,14,-4,4,29,0
-                dc.w    5,14,8,20,-4,-1,30,256
-                dc.w    4,2,9,7,-3,3,31,0
-                dc.w    4,2,5,6,-3,3,35,0
-                dc.w    9,4,10,6,-1,1,31,0
-                dc.w    7,3,8,4,-4,-3,36,0
-                dc.w    5,8,8,10,-6,-4,33,0
-                dc.w    7,10,10,12,-6,-4,33,0
-                dc.w    9,11,12,13,-6,-4,31,0
-                dc.w    3,0,9,2,-3,3,35,0
-                dc.w    4,-1,5,0,-2,2,35,0
-                dc.w    7,-1,8,0,-2,2,35,0
+mdl_rickpunch: ; Hero : punch
+                dc.w    5,7,7,12,4,6,33,2048
+                dc.w    0,5,3,17,-4,4,42,0
+                dc.w    4,14,7,18,1,4,30,512
+                dc.w    4,18,8,20,1,4,43,512
+                dc.w    3,5,9,14,-4,4,29,0
+                dc.w    2,4,9,5,-5,5,42,0
+                dc.w    3,11,9,12,-5,5,34,0
+                dc.w    5,14,8,18,-4,-1,30,256
+                dc.w    5,18,9,20,-4,-1,43,256
+                dc.w    4,-1,9,4,-3,3,31,0
+                dc.w    3,-4,9,-1,-3,3,35,0
+                dc.w    3,-1,5,3,-3,3,35,0
+                dc.w    7,1,8,2,-4,-3,36,0
+                dc.w    5,7,10,9,-6,-4,33,0
+                dc.w    10,7,13,10,-6,-4,31,0
                 dc.w    -99
                 dcb.w   7,0
 mdl_walkway:   ; Walkway (=) : 1 tile
@@ -494,6 +497,51 @@ mdl_en2side:   ; Enemy 2 (small bell droid) : looks right
                 dc.w    5,6,7,7,-1,1,37,0
                 dc.w    -99
                 dcb.w   63,0
+; version 9 : 2 more colour sets for the hero (setptr 42, 43)
+col_cape:       dc.w    $2A9A,$19B1,$331F,$114D    ; hero : blue cape
+col_boots:      dc.w    $3144,$20C3,$3985,$18A2    ; hero : dark boots
+; version 10 : ENEMY 3 (snow goblin, ice level 2) : 7 colour sets (setptr 44..50), then its 2 models
+col_en3fur:     dc.w    $EF19,$9CD1,$FFFD,$6B4C    ; goblin : parka white fur
+col_en3trim:    dc.w    $AD12,$736C,$C5D5,$5269    ; goblin : grey fur hem
+col_en3scarf:   dc.w    $1552,$0B8C,$1615,$0A89    ; goblin : teal scarf
+col_en3mitt:    dc.w    $EB84,$A262,$FC04,$71A1    ; goblin : orange mittens
+col_en3skin:    dc.w    $8509,$5B66,$95CA,$3A64    ; goblin : olive skin
+col_en3gogg:    dc.w    $D548,$9385,$F609,$6283    ; goblin : brass goggles
+col_en3boot:    dc.w    $6A25,$4163,$7286,$3102    ; goblin : brown boots, blowgun
+mdl_en3side:   ; Enemy 3 (snow goblin) : side view, looks right, blowgun at the mouth
+                dc.w    3,10,6,14,4,6,47,2048
+                dc.w    3,16,6,20,1,4,50,512
+                dc.w    6,16,9,20,-4,-1,50,256
+                dc.w    1,10,11,16,-5,5,44,0
+                dc.w    0,15,12,17,-6,6,45,0
+                dc.w    2,7,10,10,-4,4,44,0
+                dc.w    0,8,2,13,-3,-1,46,0
+                dc.w    2,7,11,9,-5,5,46,0
+                dc.w    2,1,8,7,-4,4,44,0
+                dc.w    6,2,11,7,-3,3,48,0
+                dc.w    8,3,11,5,-3,3,49,0
+                dc.w    10,3,12,5,-3,-1,36,0
+                dc.w    6,7,10,9,-6,-4,44,0
+                dc.w    9,6,11,9,-6,-3,47,0
+                dc.w    10,7,15,8,-3,-1,50,0
+                dc.w    -99
+                dcb.w   7,0
+mdl_en3climb:  ; Enemy 3 : on a ladder (seen from behind, blowgun on the back)
+                dc.w    1,10,11,16,-5,5,44,0
+                dc.w    0,15,12,17,-6,6,45,0
+                dc.w    2,7,10,10,-4,4,44,0
+                dc.w    2,7,10,9,-5,5,46,0
+                dc.w    5,9,7,13,-6,-5,46,0
+                dc.w    3,1,9,7,-4,4,44,0
+                dc.w    2,11,10,12,-6,-5,50,0
+                dc.w    0,4,2,10,-2,2,44,24576
+                dc.w    0,2,2,4,-2,2,47,24576
+                dc.w    10,4,12,10,-2,2,44,20480
+                dc.w    10,2,12,4,-2,2,47,20480
+                dc.w    3,16,6,20,-2,2,50,4096
+                dc.w    6,16,9,20,-2,2,50,8192
+                dc.w    -99
+                dcb.w   23,0
 tileset_end:
 TILESET_SZ      equ     tileset_end-tileset
 TILESET_V1      equ     ts_v1_end-tileset
@@ -503,9 +551,11 @@ TILESET_V4      equ     mdl_walkway-tileset    ; (version 4 : 13 models)
 TILESET_V5      equ     mdl_zapemit-tileset    ; (version 5 : 22 models)
 TILESET_V6      equ     ts_v6_end-tileset      ; (version 6 : without the portholes)
 TILESET_V7      equ     ts_v7_end-tileset      ; (version 7 : without the enemies)
+TILESET_V8      equ     col_cape-tileset       ; (version 8 : without the hero cape/boots sets)
+TILESET_V9      equ     col_en3fur-tileset     ; (version 9 : without the enemy 3)
 BV_OFS          equ     bv_rock-tileset         ; colours of the back view (missing
 BV_SZ           equ     3*8                     ;  from the editor files before v7)
-ts_sizes:       dc.l    TILESET_V1,TILESET_V2,TILESET_V3,TILESET_V4,TILESET_V5,TILESET_V6,TILESET_V7,TILESET_SZ
+ts_sizes:       dc.l    TILESET_V1,TILESET_V2,TILESET_V3,TILESET_V4,TILESET_V5,TILESET_V6,TILESET_V7,TILESET_V8,TILESET_V9,TILESET_SZ
 MDL_SZ          equ     256                     ; a model = 16 boxes x 8 words
 
 setptr:         ; colour sets by index (same order as the editor)
@@ -551,6 +601,15 @@ setptr:         ; colour sets by index (same order as the editor)
                 dc.l    col_envisor
                 dc.l    col_endark
                 dc.l    col_encream             ; 41
+                dc.l    col_cape                ; 42 : hero (version 9)
+                dc.l    col_boots               ; 43
+                dc.l    col_en3fur             ; 44 : enemy 3 (version 10)
+                dc.l    col_en3trim            ; 45
+                dc.l    col_en3scarf           ; 46
+                dc.l    col_en3mitt            ; 47
+                dc.l    col_en3skin            ; 48
+                dc.l    col_en3gogg            ; 49
+                dc.l    col_en3boot            ; 50
 box_mask:       dc.w    15                         ; allowed faces (draw_box)
 spr_on:         dc.w    SPR_ON_INIT                ; cached sprites (S key, SPRITES.S)
 pipe_tab:       ; 16 cases (neighbours L=1 R=2 U=4 D=8) x 4 quarters (top-l, top-r, bottom-l, bottom-r) : shade 0..3, -1 = empty

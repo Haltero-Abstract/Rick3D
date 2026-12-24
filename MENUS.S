@@ -244,8 +244,8 @@ level_menu:
                 btst    #0,d1
                 bne.s   .up
                 btst    #1,d1
-                bne.s   .dn
-                bsr     getkey
+                bne     .dn
+                bsr.l   getkey
                 tst.w   d0
                 bmi     .lp
                 cmp.w   #$48,d0
@@ -406,7 +406,7 @@ hs_enter:
                 moveq   #1,d7
                 move.w  #210,d1
                 bsr     put_center
-                bsr     flip
+                bsr.l   flip
                 tst.w   quit_flag               ; ESC : the name as it is
                 bne.s   .ok
                 jsr     getkey

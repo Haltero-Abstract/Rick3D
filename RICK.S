@@ -60,6 +60,11 @@ respawn:
 ; check_window : screen (32x24 tiles) that holds the centre of Rick ;
 ;   if it changes : scenery to rebuild + respawn point
 check_window:
+                move.w  sc_on,sc_hst            ; scrolling by steps : not when
+                tst.w   pre_on                  ;  all the screens are built
+                beq.s   .st                     ;  (PREBUILD) : then from screen
+                clr.w   sc_hst                  ;  to screen like the fixed
+.st:                                            ;  screens, but with the glide
                 move.w  rick_xf,d0              ; direction of the side move
                 sub.w   sc_px,d0                ;  since the last time
                 move.w  rick_xf,sc_px           ;  (scrolling : only if
@@ -70,7 +75,7 @@ check_window:
                 asr.w   #3,d5                   ; d5 = y (top of Rick)
                 move.w  win_tx,d0
                 bmi     .init
-                tst.w   sc_on                   ; scrolling (G key) ?
+                tst.w   sc_hst                  ; scrolling (G key) ?
                 bne.s   .gl
                 ; --- columns : fixed screens of 32 tiles, changed when
                 ;     Rick has completely left
@@ -128,7 +133,7 @@ check_window:
                 ;     bottom bar (row 22+) -> Rick at the top of the screen ;
                 ;     head under the HUD (row 0) -> Rick at the bottom of the screen
 .vert:          move.w  win_ty,d1
-                tst.w   sc_on                   ; scrolling : steps of
+                tst.w   sc_hst                  ; scrolling : steps of
                 beq.s   .vs                     ;  SC_VSTEP rows near the
                 move.w  d5,d2                   ;  top / bottom of the screen
                 asr.w   #3,d2
@@ -160,8 +165,8 @@ check_window:
                 asr.w   #3,d1
                 subq.w  #2,d1
                 bra.s   .clamp
-.v1:            tst.w   d2
-                bgt.s   .clamp
+.v1:            cmp.w   #SC_UPEDGE,d2           ; head in the SC_UPEDGE top rows :
+                bgt.s   .clamp                  ;  screen above (earlier, perspective)
                 move.w  d3,d1                   ; too high : Rick at the bottom
                 sub.w   #SCR_TH-4,d1
 .clamp:         move.w  lev_h,d2

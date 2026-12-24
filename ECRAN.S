@@ -337,6 +337,30 @@ glide_vcomp:    movem.l d0-d7/a0-a5,-(sp)
 
 ; glide_comp : builds the picture in a6 (rows from the HUD down to the text) :
 ;   left of the seam B one scenery, right of it the other one
+; glide_cpw : d0 words (a3)+ -> (a4)+, by long words (8 per loop)
+glide_cpw:
+                move.w  d0,d1
+                lsr.w   #1,d1                   ; longs
+                bcc.s   .e
+                move.w  (a3)+,(a4)+             ; (odd word)
+.e:             move.w  d1,d2
+                lsr.w   #3,d1                   ; groups of 8
+                and.w   #7,d2
+                bra.s   .g1
+.g:             move.l  (a3)+,(a4)+
+                move.l  (a3)+,(a4)+
+                move.l  (a3)+,(a4)+
+                move.l  (a3)+,(a4)+
+                move.l  (a3)+,(a4)+
+                move.l  (a3)+,(a4)+
+                move.l  (a3)+,(a4)+
+                move.l  (a3)+,(a4)+
+.g1:            dbra    d1,.g
+                bra.s   .r1
+.r:             move.l  (a3)+,(a4)+
+.r1:            dbra    d2,.r
+                rts
+
 glide_comp:     movem.l d0-d7/a0-a5,-(sp)
                 move.w  #SCR_H-1,d0             ; last row
                 tst.w   txt_hidden
@@ -391,18 +415,12 @@ glide_comp:     movem.l d0-d7/a0-a5,-(sp)
 .row:           move.l  a0,a3
                 move.l  a2,a4
                 move.w  d6,d0
-                subq.w  #1,d0
-                bmi.s   .b
-.ca:            move.w  (a3)+,(a4)+
-                dbra    d0,.ca
+                bsr     glide_cpw
 .b:             move.l  a1,a3
                 adda.w  d6,a3
                 adda.w  d6,a3
                 move.w  d7,d0
-                subq.w  #1,d0
-                bmi.s   .n
-.cb:            move.w  (a3)+,(a4)+
-                dbra    d0,.cb
+                bsr     glide_cpw
 .n:             lea     LINEB(a0),a0
                 lea     LINEB(a1),a1
                 lea     LINEB(a2),a2

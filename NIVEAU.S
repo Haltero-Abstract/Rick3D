@@ -198,9 +198,9 @@ load_tiles:
                 lea     filebuf,a0              ; signature
                 cmp.l   #'R3DT',(a0)
                 bne     .x
-                move.w  4(a0),d0                ; version 1 .. 8 (7 : without the
+                move.w  4(a0),d0                ; version 1 .. 10 (7 : without the
                 beq     .x                      ;  enemies -> built-in ones kept)
-                cmp.w   #8,d0
+                cmp.w   #10,d0
                 bhi     .x
                 lsl.w   #2,d0
                 lea     ts_sizes,a1
